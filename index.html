@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>APEX 武器转盘</title>
-<meta name="description" content="从《Apex 英雄》29 种武器中随机抽取一把或两把，双抽不重复。支持武器筛选和本机抽取记录。">
+<title>APEX 武器与英雄转盘</title>
+<meta name="description" content="随机抽一名 Apex 英雄，或从 29 种武器中抽一把或两把。双抽不重复，支持自选英雄池和武器池。">
 <meta name="theme-color" content="#e5e8ea">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23d6322c' d='M16 0 31 29 20 26 24 24 16 10 8 24 12 26 1 29Z'/%3E%3C/svg%3E">
 <style>
@@ -133,6 +133,35 @@ h1{font-size:clamp(28px,8.5vw,39px);margin:0}
 }
 @media(max-height:730px){.modes button{height:32px}.result{margin:10px 0}.modes{margin-bottom:7px}.slot{gap:2px}.slot b,.slot svg{height:6svh}}
 @media(max-width:750px) and (max-height:700px){:root{--size:min(89vw,43svh)}#spin{min-height:48px;height:50px}}
+.switcher{display:flex;gap:3px;position:absolute;left:50%;transform:translateX(-50%);padding:3px;border:1px solid #35414b59;border-radius:4px;background:#f7f9fad9}
+.switcher button{height:38px;padding:0 clamp(14px,1.6vw,28px);font-size:16px;font-weight:800;border-radius:2px;white-space:nowrap}
+.switcher button[aria-pressed=true]{background:#1b232b;color:#fff;box-shadow:inset 0 -3px var(--red)}
+.switcher button[aria-pressed=false]:hover{background:white}
+.heroes .modes{display:none}
+.heroes .result{margin:7cqw 0;height:53cqw}
+.heroes .gun,.heroes .chosen .gun{transform:none;animation:none;display:grid;place-items:center;grid-template-rows:1fr auto}
+.heroes .gun svg{height:100%;max-height:25cqw;width:100%;min-height:0}
+.heroes .gun span{font-weight:900;letter-spacing:.16em;font-size:clamp(13px,3.8cqw,18px)}
+.heroes .question{font-size:11cqw;transform:translateY(-4%);-webkit-text-stroke:0}
+.heroes .chosen .caption{font-size:clamp(20px,6.5cqw,31px)}
+@media(min-aspect-ratio:11/10) and (max-width:1000px){.switcher button{font-size:14px;padding:0 10px}}
+@media(min-width:751px) and (max-width:850px){nav{gap:6px}nav button{width:36px}#historyBtn{padding-inline:9px}}
+@media(max-aspect-ratio:11/10),(max-width:750px){
+ header{display:grid;grid-template-columns:auto auto;row-gap:12px;padding-bottom:7px}
+ nav{justify-self:end}
+ .switcher{position:static;transform:none;grid-column:1/-1;grid-row:2;width:var(--panel);margin:auto}
+ .switcher button{flex:1;padding:0 6px;font-size:15px;height:33px}
+ .intro{margin:5px 0 20px}h1{font-size:clamp(25px,7vw,37px)}
+ :root{--size:min(91vw,49svh)}
+ .heroes .result{height:clamp(120px,18svh,174px);margin:4vw 0}
+ .heroes .gun svg{max-height:17cqw}
+}
+@media(max-width:750px) and (max-height:730px){
+ header{row-gap:6px;padding-block:7px}
+ :root{--size:min(88vw,41svh)}
+ .intro{margin:0 0 15px}.heroes .result{height:112px;margin:10px 0}
+ .heroes .gun svg{max-height:48px}
+}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -142,6 +171,10 @@ h1{font-size:clamp(28px,8.5vw,39px);margin:0}
 <path fill-rule="evenodd" d="M0 54 14 0h11l13 54H26l-2-10H13l-2 10zm15-20h7l-3.5-18zM42 0h24l7 7v23l-7 7H53v17H42zm11 10v17h9V10zM79 0h28v10H90v11h13v10H90v13h17v10H79zM111 0h13l6 16 6-16h13l-13 27 14 27h-13l-7-17-7 17h-13l14-27z"/>
 <text x="77" y="72" text-anchor="middle" font-family="Arial" font-weight="900" font-size="13" letter-spacing="4.4">LEGENDS</text><path d="M1 67h24v2H1zm122 0h25v2h-25z"/>
 </svg>
+<div class="switcher" role="group" aria-label="切换转盘">
+<button id="weaponTab" aria-pressed="true"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 1v6m0 10v6M1 12h6m10 0h6"/><circle cx="12" cy="12" r="1"/></svg>武器转盘</button>
+<button id="heroTab" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24"><path d="M12 2 3 6v6l3 5 6 5 6-5 3-5V6Z"/><path d="m8 14 4-7 4 7"/></svg>英雄转盘</button>
+</div>
 <nav aria-label="转盘工具">
 <button id="sound" aria-label="关闭音效" title="关闭音效"></button>
 <button id="historyBtn"><svg class="icon" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9.2 9.2 0 1 1 .6 6M12 7v5l3 2"/></svg>抽取记录</button>
@@ -156,9 +189,9 @@ h1{font-size:clamp(28px,8.5vw,39px);margin:0}
 </section>
 <section class="controls" aria-label="抽取武器">
 <div class="intro">
-<div class="eyebrow"><i class="slash"></i>WEAPON ROULETTE<i class="slash"></i></div>
+<div class="eyebrow"><i class="slash"></i><span id="english">WEAPON ROULETTE</span><i class="slash"></i></div>
 <h1>武器转盘</h1>
-<button id="poolBtn" title="筛选武器"><svg viewBox="0 0 24 24" class="icon"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg>武器池<span id="count"></span></button>
+<button id="poolBtn" title="筛选武器"><svg viewBox="0 0 24 24" class="icon"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg><span id="poolName">武器池</span><span id="count"></span></button>
 </div>
 <div class="result" id="result">
 <div class="pair" id="pair" role="status" aria-atomic="true"></div>
@@ -177,7 +210,7 @@ h1{font-size:clamp(28px,8.5vw,39px);margin:0}
 </section>
 </main>
 <dialog id="pool" aria-labelledby="poolTitle">
-<div class="dialogHead"><h2 id="poolTitle"><i class="slash"></i>武器池</h2><button class="close" aria-label="关闭"></button></div>
+<div class="dialogHead"><h2 id="poolTitle"><i class="slash"></i><span id="poolLabel">武器池</span></h2><button class="close" aria-label="关闭"></button></div>
 <div class="scroll" id="choices"></div>
 <div class="dialogFoot"><button class="plain" id="all"></button><span id="selected"></span><button id="apply" class="fillBtn">应用筛选</button></div>
 </dialog>
@@ -304,12 +337,40 @@ function gunSvg(g){
 }
 
 const $=id=>document.getElementById(id);
+// Names and classes: https://help.ea.com/zh/articles/apex-legends/abilities/
+const roles=[
+ ['突击',...groups[0].slice(1),'M30 1 50 29H40V56H20V29H10ZM5 34h10v22H5zm40 0h10v22H45Z'],
+ ['控制',...groups[4].slice(1),'M30 2 55 12V35L30 58 5 35V12ZM30 12 14 18V31L30 46 46 31V18ZM27 19h6v18h-6Z'],
+ ['侦察',...groups[2].slice(1),'M0 30Q30-10 60 30 30 70 0 30ZM11 30Q30 55 49 30 30 5 11 30ZM22 30a8 8 0 1 0 16 0 8 8 0 1 0-16 0'],
+ ['游击',...groups[1].slice(1),'M2 24 30 3 58 24V36L30 16 2 36ZM8 43 30 26 52 43V55L30 39 8 55Z'],
+ ['支援',...groups[3].slice(1),'M21 4H39V21H56V39H39V56H21V39H4V21H21Z']
+];
+const legends=[];
+[
+ '班加罗尔:Bangalore|暴雷:Fuse|艾许:Ash|疯玛吉:Mad Maggie|弹道:Ballistic',
+ '侵蚀:Caustic|沃特森:Wattson|兰伯特:Rampart|卡特莉丝:Catalyst',
+ '寻血猎犬:Bloodhound|密客:Crypto|瓦尔基里:Valkyrie|希尔:Seer|万蒂奇:Vantage|琉雀:Sparrow',
+ '动力小子:Octane|探路者:Pathfinder|恶灵:Wraith|亡灵:Revenant|地平线:Horizon|变幻:Alter|艾克赛尔:Axle',
+ '直布罗陀:Gibraltar|命脉:Lifeline|幻象:Mirage|罗芭:Loba|纽卡斯尔:Newcastle|导线管:Conduit'
+].forEach((row,type)=>row.split('|').forEach(entry=>{
+ const [name,en]=entry.split(':');
+ legends.push({id:legends.length,name,full:name,en,type,d:roles[type][4],w:60,h:60});
+}));
+function badge(g){
+ const color=g?roles[g.type][2]:'#26323d';
+ return '<svg aria-hidden="true" viewBox="0 0 144 104"><path fill="'+color+'" d="M4 26h24l9 15H15ZM18 47h18l7 13H27Zm122-21h-24l-9 15h22Zm-14 21h-18l-7 13h16Z"/><path fill="#182129" d="M72 0 118 21 110 72 72 103 34 72 26 21Z"/><path stroke="'+color+'" stroke-width="4" fill="none" d="M72 8 110 26 103 68 72 94 41 68 34 26Z"/>'+(g?'<path transform="translate(48 23) scale(.8)" fill="white" fill-rule="evenodd" d="'+g.d+'"/>':'')+'</svg>';
+}
+let heroes=false,catalog=weapons,categories=groups;
 let active=weapons.slice(),draft=new Set(),rolling=false,sound=true,audio,lastTick=0;
-let historyItems=[],dual=false,picks=[];
-try{
- historyItems=JSON.parse(localStorage.getItem("apex-wheel-v1")||'[]').filter(r=>Number.isInteger(r.id)&&weapons[r.id]&&Number.isFinite(r.time)&&(r.second===undefined||(Number.isInteger(r.second)&&weapons[r.second]&&r.second!==r.id))).slice(0,30);
-}catch{}
-function save(){try{localStorage.setItem('apex-wheel-v1',JSON.stringify(historyItems))}catch{}}
+let historyItems=[],dual=false,picks=[],weaponDual=false;
+const pools=[active,legends.slice()];
+function storageKey(){return heroes?'apex-heroes-v1':'apex-wheel-v1'}
+function readHistory(){
+ try{
+  return JSON.parse(localStorage.getItem(storageKey())||'[]').filter(r=>Number.isInteger(r.id)&&catalog[r.id]&&Number.isFinite(r.time)&&(r.second===undefined||(!heroes&&Number.isInteger(r.second)&&catalog[r.second]&&r.second!==r.id))).slice(0,30);
+ }catch{return []}
+}
+function save(){try{localStorage.setItem(storageKey(),JSON.stringify(historyItems))}catch{}}
 const tau=Math.PI*2;
 const wheel=new spinWheel.Wheel($('wheel'),{
  isInteractive:false,pixelRatio:2,radius:1,borderWidth:0,lineWidth:0,
@@ -326,7 +387,7 @@ function paint(list,angle=0,highlights=[]){
  const step=tau/list.length;
  c.fillStyle='#111c22';c.beginPath();c.arc(0,0,500,0,tau);c.fill();
  list.forEach((g,i)=>{
-  const [,light,base,dark]=groups[g.type],mid=(i+.5)*step;
+  const [,light,base,dark]=categories[g.type],mid=(i+.5)*step;
   c.save();c.rotate(mid);
   const arc=(r,a=0)=>c.arc(0,0,r,-Math.PI/2-step/2+a,-Math.PI/2+step/2-a);
   const grad=c.createRadialGradient(0,0,112,0,0,500);
@@ -338,7 +399,7 @@ function paint(list,angle=0,highlights=[]){
   c.beginPath();arc(476,.004);c.lineWidth=1.5;c.strokeStyle='#fff6';c.stroke();
   const factor=Math.min(450*step*.81/g.w, (list.length>15?44:61)/g.h,124/g.w);
   c.save();c.translate(0,-426);c.scale(factor,factor);c.translate(-g.w/2,-g.h/2);
-  c.fillStyle='#fff';c.fill(new Path2D(g.d));c.restore();
+  c.fillStyle='#fff';c.fill(new Path2D(g.d),heroes?'evenodd':'nonzero');c.restore();
   // Keep names upright on both halves when the dial comes to rest.
   c.translate(0,-285);c.rotate(Math.sin(mid+angle*Math.PI/180)>=0?-Math.PI/2:Math.PI/2);
   c.fillStyle='white';c.textAlign='center';c.textBaseline='middle';
@@ -361,9 +422,9 @@ function reset(){
  picks=[];
  wheel.items=active.map(()=>({}));wheel.rotation=360-180/active.length;
  paint(active,wheel.rotation);
- $('count').innerHTML='<b>'+active.length+'</b> / '+weapons.length;
+ $('count').innerHTML='<b>'+active.length+'</b> / '+catalog.length;
  $('result').className='result';$('caption').textContent='等待抽取';
- $('gun').innerHTML=gunSvg(weapons[0]);$('action').textContent='随机抽取';
+ $('gun').innerHTML=heroes?badge():gunSvg(weapons[0]);$('action').textContent=heroes?'随机抽一名英雄':'随机抽取';
  $('pair').replaceChildren();
  if(dual){
   if(active.length<2){
@@ -374,7 +435,7 @@ function reset(){
  }
 }
 function setMode(value){
- if(rolling||dual===value)return;
+ if(rolling||heroes||dual===value)return;
  dual=value;
  $('single').setAttribute('aria-pressed',!dual);
  $('double').setAttribute('aria-pressed',dual);
@@ -382,7 +443,6 @@ function setMode(value){
 }
 $('single').onclick=()=>setMode(false);
 $('double').onclick=()=>setMode(true);
-reset();
 function chime(freq,length,volume){
  if(!sound||!audio)return;
  const t=audio.currentTime,osc=audio.createOscillator(),gain=audio.createGain();
@@ -405,7 +465,7 @@ function randomIndex(n){
 }
 function lock(state){
  rolling=state;
- for(const id of ['spin','core','poolBtn','historyBtn','single','double'])$(id).disabled=state;
+ for(const id of ['spin','core','poolBtn','historyBtn','single','double','heroTab','weaponTab'])$(id).disabled=state;
 }
 function spin(){
  if(rolling||document.querySelector('dialog[open]'))return;
@@ -413,7 +473,7 @@ function spin(){
  unlock();lock(true);picks=[];
  paint(active,wheel.rotation);
  $('result').className='result busy';$('caption').textContent='抽取中…';$('action').textContent='抽取中…';
- $('gun').innerHTML=gunSvg(weapons[0]);
+ $('gun').innerHTML=heroes?badge():gunSvg(weapons[0]);
  if(dual)showPair();
  turn();
 }
@@ -440,17 +500,17 @@ function land(index){
  const [g,second]=picks.map(i=>active[i]);
  $('result').className='result chosen';
  if(!dual){
-  $('gun').innerHTML=gunSvg(g);
-  $('caption').innerHTML=g.full+'<small>'+groups[g.type][0]+'</small>';
+  $('gun').innerHTML=heroes?badge(g)+'<span>'+g.en.toUpperCase()+'</span>':gunSvg(g);
+  $('caption').innerHTML=g.full+'<small>'+categories[g.type][0]+'</small>';
  }
- $('action').textContent=dual?'再抽两把':'再次抽取';
+ $('action').textContent=heroes?'再抽一名英雄':dual?'再抽两把':'再次抽取';
  historyItems.unshift({id:g.id,second:second?.id,time:Date.now()});historyItems.length=Math.min(historyItems.length,30);save();
  chime(880,.25,.12);setTimeout(()=>chime(1320,.36,.075),110);
 }
 $('spin').onclick=$('core').onclick=spin;
 window.addEventListener('keydown',e=>{
  if(e.code==='Space'&&!document.querySelector('dialog[open]')&&!e.altKey&&!e.metaKey&&!e.ctrlKey){
-  if(e.target.closest('nav button,#poolBtn,.modes [aria-pressed=false]')&&e.target.matches(':focus-visible'))return;
+  if(e.target.closest('nav button,#poolBtn,[aria-pressed=false]')&&e.target.matches(':focus-visible'))return;
   e.preventDefault();if(!e.repeat)spin();
  }
 });
@@ -458,32 +518,64 @@ for(const dlg of document.querySelectorAll('dialog')){
  const close=dlg.querySelector('.close');close.innerHTML=icon('M6 6l12 12M6 18 18 6');close.onclick=()=>dlg.close();
  dlg.onclick=e=>{if(e.target===dlg){const r=dlg.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dlg.close()}};
 }
-const lists=groups.map((_,i)=>weapons.filter(g=>g.type===i));
-$('choices').innerHTML=lists.map((list,i)=>
- '<div class="group" style="--tone:'+groups[i][2]+'">'+groups[i][0]+'<button data-type="'+i+'"></button></div><div class="choices">'+list.map(g=>'<button data-gun="'+g.id+'">'+g.name+icon('M4 12l5 5L20 6')+'</button>').join('')+'</div>').join('');
+let lists;
+function selectWheel(value){
+ if(rolling)return;
+ if(!heroes)weaponDual=dual;
+ heroes=value;dual=!heroes&&weaponDual;
+ categories=heroes?roles:groups;catalog=heroes?legends:weapons;
+ active=pools[Number(heroes)];historyItems=readHistory();
+ const label=heroes?'英雄':'武器';
+ document.body.classList.toggle('heroes',heroes);
+ $('heroTab').setAttribute('aria-pressed',heroes);
+ $('weaponTab').setAttribute('aria-pressed',!heroes);
+ document.querySelector('h1').textContent=label+'转盘';
+ document.querySelector('.dial').setAttribute('aria-label',label+'转盘');
+ document.querySelector('.controls').setAttribute('aria-label','抽取'+label);
+ $('english').textContent=heroes?'LEGEND ROULETTE':'WEAPON ROULETTE';
+ $('poolBtn').title='筛选'+label;
+ $('poolLabel').textContent=$('poolName').textContent=label+'池';
+ $('historyTitle').lastChild.textContent=label+'抽取记录';
+ lists=categories.map((_,i)=>catalog.filter(g=>g.type===i));
+ $('choices').innerHTML=lists.map((list,i)=>
+  '<div class="group" style="--tone:'+categories[i][2]+'">'+categories[i][0]+'<button data-type="'+i+'"></button></div><div class="choices">'+list.map(g=>'<button data-gun="'+g.id+'">'+g.name+icon('M4 12l5 5L20 6')+'</button>').join('')+'</div>').join('');
+ reset();
+}
+function switchWheel(value){
+ if(rolling||heroes===value)return;
+ selectWheel(value);
+ history.replaceState(null,'',location.pathname+location.search+(value?'#heroes':''));
+}
+$('heroTab').onclick=()=>switchWheel(true);
+$('weaponTab').onclick=()=>switchWheel(false);
+selectWheel(location.hash==='#heroes');
+window.addEventListener('hashchange',()=>{
+ if(rolling||document.querySelector('dialog[open]'))return;
+ if(heroes!==(location.hash==='#heroes'))selectWheel(!heroes);
+});
 function sync(){
  for(const b of $('choices').querySelectorAll('[data-gun]'))b.setAttribute('aria-pressed',draft.has(+b.dataset.gun));
  for(const b of $('choices').querySelectorAll('[data-type]'))b.textContent=lists[b.dataset.type].every(g=>draft.has(g.id))?'取消该类':'全选该类';
  const short=dual&&draft.size<2;
  $('selected').classList.toggle('warn',short);
- $('selected').textContent=short?'双抽至少选两把':'已选 '+draft.size+' / '+weapons.length;
+ $('selected').textContent=short?'双抽至少选两把':'已选 '+draft.size+' / '+catalog.length;
  $('apply').disabled=short||!draft.size;
- $('all').textContent=draft.size===weapons.length?'全部取消':'全部选择';
+ $('all').textContent=draft.size===catalog.length?'全部取消':'全部选择';
 }
 function toggle(list){const all=list.every(g=>draft.has(g.id));for(const g of list)all?draft.delete(g.id):draft.add(g.id);sync()}
 $('poolBtn').onclick=()=>{draft=new Set(active.map(g=>g.id));sync();$('pool').showModal();$('choices').scrollTop=0};
-$('all').onclick=()=>toggle(weapons);
+$('all').onclick=()=>toggle(catalog);
 $('choices').onclick=e=>{
  const b=e.target.closest('button');if(!b)return;
- toggle(b.hasAttribute('data-type')?lists[b.dataset.type]:[weapons[b.dataset.gun]]);
+ toggle(b.hasAttribute('data-type')?lists[b.dataset.type]:[catalog[b.dataset.gun]]);
 };
-$('apply').onclick=()=>{if(draft.size<(dual?2:1))return;active=weapons.filter(g=>draft.has(g.id));reset();$('pool').close()};
+$('apply').onclick=()=>{if(draft.size<(dual?2:1))return;active=pools[Number(heroes)]=catalog.filter(g=>draft.has(g.id));reset();$('pool').close();$('spin').focus({preventScroll:true})};
 function records(){
  $('records').innerHTML=historyItems.map(r=>{
-  const g=weapons[r.id],other=weapons[r.second];
-  const art=other?'<div>'+gunSvg(g)+gunSvg(other)+'</div>':gunSvg(g);
+  const g=catalog[r.id],other=catalog[r.second];
+  const art=heroes?badge(g):other?'<div>'+gunSvg(g)+gunSvg(other)+'</div>':gunSvg(g);
   const info=other?g.name+' + '+other.name:g.full;
-  return '<div class="row">'+art+'<div><strong>'+info+'</strong><small>'+(other?'双抽':groups[g.type][0])+'</small></div><time>'+new Date(r.time).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false})+'</time></div>';
+  return '<div class="row">'+art+'<div><strong>'+info+'</strong><small>'+(other?'双抽':categories[g.type][0])+'</small></div><time>'+new Date(r.time).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false})+'</time></div>';
  }).join('')||'<div class="empty">还没有抽取记录</div>';
  $('clear').disabled=!historyItems.length;$('clear').textContent='清空记录';
 }
